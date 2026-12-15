@@ -98,7 +98,10 @@ export class KeetaTransport {
 	): Promise<Uint8Array> {
 		let payload: Uint8Array;
 		if (namespace !== undefined) {
-			const namespacedBuffer: ArrayBuffer = lib.Utils.DomainSeparation.applyNamespace(namespace, data.buffer);
+			// Copy only this view's bytes; `data.buffer` may be a larger
+			// backing store (e.g. a pooled Node.js Buffer or a subarray).
+			const messageBuffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+			const namespacedBuffer: ArrayBuffer = lib.Utils.DomainSeparation.applyNamespace(namespace, messageBuffer);
 			payload = new Uint8Array(namespacedBuffer);
 		} else {
 			payload = data;
